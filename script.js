@@ -1,17 +1,15 @@
-// ===== Configura aquí tus datos =====
-const CONFIG = {
-  itsonId: "265478", // tu ID de ITSON (6 dígitos)
-  logo: "Portafolio", // texto del logo en la barra de arriba
-  nombre: "martin",
-  frases: ["sitios web"],
-  descripcion: "Estudiante de desarrollo de software. Aquí están los proyectos que he construido.",
-  sobreMi: "Soy un estudiante de desarrollo de software, actualmente tengo 20 años y actualmente estoy explorando nuevas tecnologías para la creación de páginas web.",
-  correo: "tucorreo@ejemplo.com",
-  github: "https://github.com/tu-usuario",
-  linkedin: "",
-};
+const ITSON_ID = "265478";
 
 const API_BASE = "https://portfolio-api-three-black.vercel.app/api/v1";
+
+const LIBRERIAS = [
+  "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js",
+  "https://cdn.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.js",
+  "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.js",
+  "https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js",
+  "https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js",
+];
+const VANTA_URL = "https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js";
 const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const lista = document.getElementById("proyectos-lista");
@@ -20,48 +18,24 @@ const filtros = document.getElementById("filtros");
 
 let proyectos = [];
 
-// Permite probar otro ID con la dirección: index.html?id=123456
-function obtenerItsonId() {
-  const id = new URLSearchParams(window.location.search).get("id");
-  return id && /^\d{6}$/.test(id) ? id : CONFIG.itsonId;
-}
-
-// Solo se aceptan direcciones http o https
 function esUrl(texto) {
   return /^https?:\/\//i.test(texto || "");
 }
 
-/* ---------- Datos personales ---------- */
-
-function aplicarConfig() {
-  document.querySelectorAll("[data-config]").forEach((elemento) => {
-    elemento.textContent = CONFIG[elemento.dataset.config];
-  });
-  document.title = "Portafolio · " + CONFIG.nombre;
-  document.getElementById("anio").textContent = new Date().getFullYear();
-
-  const enlaces = document.getElementById("contacto-enlaces");
-  const contactos = [
-    ["Escríbeme", CONFIG.correo ? "mailto:" + CONFIG.correo : "", "btn lima"],
-    ["GitHub", CONFIG.github, "btn borde"],
-    ["LinkedIn", CONFIG.linkedin, "btn borde"],
-  ];
-  contactos.forEach(([texto, direccion, clase]) => {
-    if (!direccion) return;
-    const enlace = document.createElement("a");
-    enlace.textContent = texto;
-    enlace.href = direccion;
-    enlace.className = clase;
-    enlace.dataset.confeti = "";
-    if (esUrl(direccion)) {
-      enlace.target = "_blank";
-      enlace.rel = "noopener noreferrer";
-    }
-    enlaces.appendChild(enlace);
+function cargarScript(direccion) {
+  return new Promise((resolver) => {
+    const script = document.createElement("script");
+    script.src = direccion;
+    script.onload = resolver;
+    script.onerror = resolver;
+    document.head.appendChild(script);
   });
 }
 
-/* ---------- Menú y efectos ---------- */
+async function cargarLibrerias() {
+  await Promise.all(LIBRERIAS.map(cargarScript));
+  await cargarScript(VANTA_URL);
+}
 
 function iniciarMenu() {
   const boton = document.getElementById("nav-boton");
@@ -77,28 +51,11 @@ function iniciarMenu() {
       boton.setAttribute("aria-expanded", "false");
     });
   });
-
-  // Resalta el enlace de la sección que se está viendo
-  const observador = new IntersectionObserver((entradas) => {
-    entradas.forEach((entrada) => {
-      if (!entrada.isIntersecting) return;
-      menu.querySelectorAll("a").forEach((enlace) => {
-        enlace.classList.toggle("activo", enlace.getAttribute("href") === "#" + entrada.target.id);
-      });
-    });
-  }, { rootMargin: "-40% 0px -55% 0px" });
-  document.querySelectorAll("main section[id]").forEach((seccion) => observador.observe(seccion));
 }
 
-// Anima los elementos cuando entran a la pantalla (GSAP + ScrollTrigger)
-function revelar(elementos) {
-  if (reducirMovimiento || typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
-  gsap.set(elementos, { opacity: 0, y: 30 });
-  ScrollTrigger.batch(elementos, {
-    once: true,
-    onEnter: (grupo) => gsap.to(grupo, { opacity: 1, y: 0, duration: 0.7, stagger: 0.1 }),
-  });
-  ScrollTrigger.refresh();
+function animarEntrada(elementos) {
+  if (reducirMovimiento || typeof gsap === "undefined") return;
+  gsap.from(elementos, { opacity: 0, y: 30, duration: 0.6, stagger: 0.1, clearProps: "transform,opacity" });
 }
 
 function lanzarConfeti() {
@@ -112,13 +69,8 @@ function lanzarConfeti() {
   });
 }
 
-// Fondo de red animada (Vanta.js con Three.js)
-// estatico = true: se dibuja la red una vez y se detiene (para quien prefiere menos movimiento)
 function iniciarFondo(estatico) {
-  if (typeof VANTA === "undefined" || typeof THREE === "undefined") {
-    console.warn("Vanta no se cargó: revisa tu conexión o que no la bloquee un antivirus o extensión.");
-    return;
-  }
+  if (typeof VANTA === "undefined" || typeof THREE === "undefined") return;
   try {
     const fondo = VANTA.NET({
       el: "#fondo",
@@ -144,29 +96,22 @@ function iniciarFondo(estatico) {
 }
 
 function iniciarEfectos() {
-  const escribe = document.getElementById("escribe");
-  escribe.textContent = CONFIG.frases[0];
-
-  // Confeti al pulsar cualquier botón con data-confeti
   document.addEventListener("click", (evento) => {
     if (evento.target.closest("[data-confeti]")) lanzarConfeti();
   });
 
-  if (reducirMovimiento) {
-    // Con "reducir movimiento" el fondo se ve quieto y no hay más animaciones
-    iniciarFondo(true);
-    return;
-  }
+  iniciarFondo(reducirMovimiento);
+  if (reducirMovimiento) return;
 
-  iniciarFondo(false);
+  animarEntrada(document.querySelectorAll(".descripcion__contenido > *"));
 
-  // Texto que se escribe solo (TypeIt)
   if (typeof TypeIt !== "undefined") {
+    const escribe = document.getElementById("escribe");
+    const frase = escribe.textContent;
     escribe.textContent = "";
-    new TypeIt("#escribe", { strings: CONFIG.frases, speed: 60, deleteSpeed: 35, lifeLike: true, loop: CONFIG.frases.length > 1 }).go();
+    new TypeIt("#escribe", { strings: frase, speed: 60 }).go();
   }
 
-  // Cuadritos flotando de fondo (tsParticles)
   if (typeof tsParticles !== "undefined") {
     tsParticles.load({
       id: "particulas",
@@ -188,41 +133,6 @@ function iniciarEfectos() {
       },
     });
   }
-
-  if (typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
-    gsap.registerPlugin(ScrollTrigger);
-    revelar(document.querySelectorAll(
-      ".descripcion h1, .descripcion_lenguajes, .descripcion_Personal, .descripcion .botones, .datos, .seccion h2, .sobre > *, .contacto p, .contacto .botones"
-    ));
-  }
-}
-
-// Inclina cada tarjeta según la posición del mouse (GSAP)
-function aplicarInclinacion() {
-  if (typeof gsap === "undefined" || reducirMovimiento) return;
-  lista.querySelectorAll(".tarjeta").forEach((tarjeta) => {
-    tarjeta.addEventListener("mousemove", (evento) => {
-      const caja = tarjeta.getBoundingClientRect();
-      const x = (evento.clientX - caja.left) / caja.width - 0.5;
-      const y = (evento.clientY - caja.top) / caja.height - 0.5;
-      gsap.to(tarjeta, { rotationY: x * 10, rotationX: -y * 10, transformPerspective: 800, duration: 0.3 });
-    });
-    tarjeta.addEventListener("mouseleave", () => {
-      gsap.to(tarjeta, { rotationX: 0, rotationY: 0, duration: 0.5 });
-    });
-  });
-}
-
-/* ---------- Proyectos (GET /publicProjects/:itsonId) ---------- */
-
-function mostrarEsqueletos() {
-  lista.setAttribute("aria-busy", "true");
-  lista.replaceChildren();
-  for (let i = 0; i < 3; i++) {
-    const esqueleto = document.createElement("div");
-    esqueleto.className = "esqueleto";
-    lista.appendChild(esqueleto);
-  }
 }
 
 function mostrarEstado(texto, conReintento) {
@@ -235,15 +145,13 @@ function mostrarEstado(texto, conReintento) {
   }
   estado.hidden = false;
   lista.replaceChildren();
-  lista.setAttribute("aria-busy", "false");
 }
 
 async function cargarProyectos() {
-  estado.hidden = true;
-  mostrarEsqueletos();
+  mostrarEstado("Cargando proyectos…", false);
 
   try {
-    const respuesta = await fetch(API_BASE + "/publicProjects/" + obtenerItsonId());
+    const respuesta = await fetch(API_BASE + "/publicProjects/" + ITSON_ID);
     if (respuesta.status === 404) {
       proyectos = [];
     } else if (!respuesta.ok) {
@@ -260,17 +168,18 @@ async function cargarProyectos() {
   if (proyectos.length === 0) {
     mostrarEstado("Todavía no hay proyectos para mostrar.", false);
   } else {
+    estado.hidden = true;
     pintarProyectos(proyectos);
   }
-  pintarFiltros();
-  actualizarDatos();
+  pintarTecnologias();
+  document.getElementById("dato-proyectos").textContent = proyectos.length;
+  document.getElementById("dato-tecnologias").textContent = obtenerTecnologias().length;
 }
 
 function crearTarjeta(proyecto) {
   const tarjeta = document.createElement("article");
   tarjeta.className = "tarjeta";
 
-  // Imagen del proyecto; si falta o no carga, se muestra la inicial del título
   const imagen = (proyecto.images || []).filter(esUrl)[0];
   const inicial = document.createElement("div");
   inicial.className = "tarjeta__imagen";
@@ -321,12 +230,9 @@ function crearTarjeta(proyecto) {
 function pintarProyectos(mostrar) {
   lista.replaceChildren();
   mostrar.forEach((proyecto) => lista.appendChild(crearTarjeta(proyecto)));
-  lista.setAttribute("aria-busy", "false");
-  aplicarInclinacion();
-  revelar(lista.querySelectorAll(".tarjeta"));
+  animarEntrada(lista.children);
 }
 
-// Tecnologías distintas, sin repetir aunque cambien las mayúsculas
 function obtenerTecnologias() {
   const encontradas = {};
   proyectos.forEach((proyecto) => {
@@ -338,21 +244,25 @@ function obtenerTecnologias() {
   return Object.values(encontradas);
 }
 
-function pintarFiltros() {
-  filtros.replaceChildren();
-  const tecnologias = obtenerTecnologias();
-
-  // Sección "Tecnologías que uso"
+function pintarTecnologias() {
   const stack = document.getElementById("stack");
+  const tecnologias = obtenerTecnologias();
   stack.replaceChildren();
+  filtros.replaceChildren();
+
+  if (tecnologias.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "Pronto";
+    stack.appendChild(item);
+    return;
+  }
+
   tecnologias.forEach((tecnologia) => {
     const item = document.createElement("li");
     item.textContent = tecnologia;
     stack.appendChild(item);
   });
-  if (tecnologias.length === 0) stack.innerHTML = "<li>Pronto</li>";
 
-  if (tecnologias.length === 0) return;
   ["Todos", ...tecnologias].forEach((tecnologia, indice) => {
     const boton = document.createElement("button");
     boton.type = "button";
@@ -369,28 +279,7 @@ function pintarFiltros() {
   });
 }
 
-// Cuenta los números de la portada con una pequeña animación
-function animarNumero(elemento, total) {
-  if (reducirMovimiento || total === 0) {
-    elemento.textContent = total;
-    return;
-  }
-  let actual = 0;
-  const pasos = setInterval(() => {
-    actual++;
-    elemento.textContent = actual;
-    if (actual >= total) clearInterval(pasos);
-  }, 80);
-}
-
-function actualizarDatos() {
-  animarNumero(document.getElementById("dato-proyectos"), proyectos.length);
-  animarNumero(document.getElementById("dato-tecnologias"), obtenerTecnologias().length);
-}
-
-/* ---------- Arranque ---------- */
-
-aplicarConfig();
+document.getElementById("anio").textContent = new Date().getFullYear();
 iniciarMenu();
-iniciarEfectos();
 cargarProyectos();
+cargarLibrerias().then(iniciarEfectos);

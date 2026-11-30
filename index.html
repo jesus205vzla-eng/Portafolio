@@ -17,7 +17,7 @@
   <div id="particulas" aria-hidden="true"></div>
 
   <header class="nav">
-    <a class="logo" href="#inicio" data-config="logo">Portafolio</a>
+    <a class="logo" href="#inicio">Portafolio</a>
     <button class="nav__boton" id="nav-boton" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">☰</button>
     <nav class="nav__menu" id="nav-menu" aria-label="Principal">
       <a href="#sobre-mi">Sobre mí</a>
@@ -29,9 +29,9 @@
   <main>
     <section class="descripcion" id="inicio">
       <div class="descripcion__contenido">
-        <h1>Hola, soy <span data-config="nombre">martin</span></h1>
+        <h1>Hola, soy <span>martin</span></h1>
         <p class="descripcion_lenguajes ">Creo <span id="escribe">sitios web</span></p>
-        <p class="descripcion_Personal" data-config="descripcion">Estudiante de desarrollo de software. Aquí están los proyectos que he construido.</p>
+        <p class="descripcion_Personal">Estudiante de desarrollo de software. Aquí están los proyectos que he construido.</p>
         <div class="botones">
           <a class="btn lima" href="#proyectos" data-confeti>Ver proyectos</a>
           <a class="btn borde" href="#contacto">Contacto</a>
@@ -57,7 +57,7 @@
     <section class="seccion" id="sobre-mi">
       <h2>Sobre mí</h2>
       <div class="sobre">
-        <p data-config="sobreMi">Soy un estudiante de desarrollo de software, actualmente tengo 20 años y actualmente estoy explorando nuevas tecnologías para la creación de páginas web.</p>
+        <p>Soy un estudiante de desarrollo de software, actualmente tengo 20 años y actualmente estoy explorando nuevas tecnologías para la creación de páginas web.</p>
         <div>
           <h3>Tecnologías que uso</h3>
           <ul class="chips" id="stack" aria-live="polite"><li>Cargando…</li></ul>
@@ -69,27 +69,23 @@
       <h2>Proyectos</h2>
       <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tecnología"></div>
       <p class="estado" id="estado" role="status" hidden></p>
-      <div class="rejilla" id="proyectos-lista" aria-busy="true"></div>
+      <div class="rejilla" id="proyectos-lista"></div>
     </section>
 
     <section class="seccion contacto" id="contacto">
       <h2>Contacto</h2>
       <p>¿Tienes una idea o quieres trabajar conmigo? Escríbeme.</p>
-      <div class="botones" id="contacto-enlaces"></div>
+      <div class="botones">
+        <a class="btn lima" href="mailto:tucorreo@ejemplo.com" data-confeti>Escríbeme</a>
+        <a class="btn borde" href="https://github.com/tu-usuario" target="_blank" rel="noopener noreferrer" data-confeti>GitHub</a>
+      </div>
     </section>
   </main>
 
   <footer class="pie">
-    <p>© <span id="anio"></span> <span data-config="nombre">martin</span> · Hecho con HTML, CSS y JavaScript</p>
+    <p>© <span id="anio"></span> martin · Hecho con HTML, CSS y JavaScript</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/typeit@8.8.7/dist/index.umd.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@3.9.1/tsparticles.slim.bundle.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js" defer></script>
   <script src="script.js" defer></script>
 </body>
 </html>

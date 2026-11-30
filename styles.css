@@ -13,8 +13,6 @@ body {
   line-height: 1.6;
   color: #e6e1f5;
   background-color: #14092a;
-  background-image: radial-gradient(circle at 15% 0%, #3b1873 0%, transparent 45%), radial-gradient(circle at 90% 60%, #2a0f55 0%, transparent 40%);
-  background-attachment: fixed;
 }
 
 h1,
@@ -129,8 +127,7 @@ img {
   text-decoration: none;
 }
 
-.nav__menu a:hover,
-.nav__menu a.activo {
+.nav__menu a:hover {
   color: #a3e635;
 }
 
@@ -192,7 +189,6 @@ img {
 
 .borde {
   color: #a3e635;
-  background-color: transparent;
 }
 
 .borde:hover {
@@ -294,10 +290,11 @@ img {
   background-color: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 1rem;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .tarjeta:hover {
+  transform: translateY(-4px);
   border-color: #a3e635;
   box-shadow: 0 0 2rem rgba(163, 230, 53, 0.15);
 }
@@ -346,20 +343,6 @@ img {
 
 .tarjeta a {
   font-weight: bold;
-}
-
-.esqueleto {
-  min-height: 18rem;
-  border-radius: 1rem;
-  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.05) 75%);
-  background-size: 200% 100%;
-  animation: brillo 1.4s linear infinite;
-}
-
-@keyframes brillo {
-  to {
-    background-position: -200% 0;
-  }
 }
 
 .estado {
