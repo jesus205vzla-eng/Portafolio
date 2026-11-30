@@ -189,6 +189,7 @@ img {
 
 .borde {
   color: #a3e635;
+  background-color: transparent;
 }
 
 .borde:hover {
@@ -197,23 +198,26 @@ img {
 }
 
 .datos {
+  display: flex;
+  gap: 2rem;
   margin: 2rem 0 0;
-  border-collapse: collapse;
+  padding: 0;
+  list-style: none;
 }
 
-.datos th {
-  padding: 0 2rem 0 0;
+.datos li {
+  display: flex;
+  flex-direction: column;
+}
+
+.datos span {
   font-size: 0.85rem;
-  font-weight: normal;
-  text-align: left;
   color: #a79fc5;
 }
 
-.datos td {
-  padding: 0 2rem 0 0;
+.datos strong {
   font-family: "Courier New", monospace;
   font-size: 2rem;
-  font-weight: bold;
   color: white;
 }
 
@@ -406,18 +410,5 @@ img {
 
   .sobre {
     grid-template-columns: 1.2fr 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
   }
 }
